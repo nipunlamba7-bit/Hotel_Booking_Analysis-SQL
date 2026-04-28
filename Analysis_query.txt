@@ -1,0 +1,65 @@
+SELECT * FROM hotel_bookings
+LIMIT 10;
+SELECT
+	hotel,
+	COUNT(*) AS total_bookings,
+	SUM(is_canceled) AS
+total_cancellations,
+	ROUND(AVG(is_canceled) * 100, 2) AS cancellation_rate_percentage
+FROM hotel_bookings
+GROUP BY hotel;
+
+SELECT
+deposit_type,
+COUNT(*) AS total_bookings,
+SUM(is_canceled) AS total_cancellations,
+ROUND(AVG(is_canceled) * 100, 2) AS cancellation_rate_percentage
+FROM hotel_bookings
+GROUP BY deposit_type
+
+SELECT
+CASE
+WHEN lead_time < 7 THEN 'Last Minute'
+WHEN lead_time BETWEEN 7 AND 30 THEN 'Short Term'
+ELSE 'Long Term'
+END AS booking_category,
+AVG(is_canceled) * 100 AS cancellation_rate
+FROM hotel_bookings
+GROUP BY 1;
+
+SELECT
+arrival_date_mon,
+COUNT(*) AS total_bookings,
+SUM(is_canceled) AS total_cancellations
+FROM hotel_bookings
+GROUP BY arrival_date_mon
+ORDER BY total_bookings DESC;
+
+SELECT
+hotel,
+arrival_date_mon,
+ROUND(SUM((stays_in_weekend + stays_in_week_ni) * adr), 2) AS estimated_revenue
+FROM hotel_bookings
+WHERE is_canceled = 0
+GROUP BY hotel, arrival_date_mon
+ORDER BY estimated_revenue DESC;
+
+SELECT
+CASE
+WHEN adults > 0 AND children = 0 AND babies = 0 THEN 'Adults Only'
+WHEN children > 0 OR babies > 0 THEN 'Families'
+ELSE 'Other'
+END AS guest_type,
+COUNT(*) AS total_bookings,
+ROUND(AVG(adr), 2) AS avg_daily_rate
+FROM hotel_bookings
+GROUP BY 1;
+
+SELECT
+country,
+COUNT(*) AS total_bookings
+FROM hotel_bookings
+WHERE is_canceled = 0
+GROUP BY country
+ORDER BY total_bookings DESC
+LIMIT 5;
